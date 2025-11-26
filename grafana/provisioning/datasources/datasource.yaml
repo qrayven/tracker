@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - uid: clickhouse_ds
+    name: ClickHouse
+    type: grafana-clickhouse-datasource
+    access: proxy
+    url: http://clickhouse:8123
+    isDefault: true
+    editable: false
+    jsonData:
+      defaultDatabase: default
+      timeout: 10
+    secureJsonData:
+      password: ""
+

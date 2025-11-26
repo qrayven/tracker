@@ -1,0 +1,5 @@
+./grafana_data
+./clickhouse_data
+.env
+./vscode
+

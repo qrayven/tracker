@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: tracker
+    orgId: 1
+    folder: Tracker
+    type: file
+    allowUiUpdates: false
+    disableDeletion: true
+    updateIntervalSeconds: 10
+    options:
+      path: /etc/grafana/dashboards
+
