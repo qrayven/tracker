@@ -1,0 +1,29 @@
+api:
+  bind: "0.0.0.0:8080"
+  cors_origins:
+    - "*"
+
+clickhouse:
+  url: "http://clickhouse:8123"
+  database: "tracker"
+  username: "default"
+  password: ""
+  timeout_secs: 10
+
+networks:
+  - name: "devnet"
+    checkpoint_url: "https://api.devnet.iota.cafe/checkpoints"
+    package_versions:
+      - package: "identity"
+        version: 0
+      - package: "hierarchies"
+        version: 1
+
+subscriptions:
+  - network: "devnet"
+    package: "identity"
+    module: "identity"
+    target: "object"
+    owners: []
+    enabled: true
+
