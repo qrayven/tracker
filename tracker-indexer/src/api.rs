@@ -88,14 +88,31 @@ async fn update_subscription(
     Path(id): Path<Uuid>,
     Json(payload): Json<UpdateSubscriptionRequest>,
 ) -> Result<Json<Subscription>, StatusCode> {
+    let UpdateSubscriptionRequest {
+        owners,
+        owners_csv,
+        enabled,
+        version,
+    } = payload;
+    let owners_payload = owners.or_else(|| {
+        owners_csv.and_then(|csv| {
+            let parsed = parse_csv(&csv);
+            if parsed.is_empty() {
+                None
+            } else {
+                Some(parsed)
+            }
+        })
+    });
+    let version_payload = version.map(|value| normalize_optional_string(Some(value)));
     state
         .subscriptions
         .update(
             id,
             SubscriptionChanges {
-                owners: payload.owners,
-                enabled: payload.enabled,
-                version: payload.version,
+                owners: owners_payload,
+                enabled,
+                version: version_payload,
             },
         )
         .map(Json)
@@ -130,11 +147,20 @@ pub struct CreateSubscriptionRequest {
     #[serde(default)]
     pub version: Option<String>,
     #[serde(default)]
+    pub owners_csv: Option<String>,
+    #[serde(default)]
     pub enabled: Option<bool>,
 }
 
 impl From<CreateSubscriptionRequest> for NewSubscription {
     fn from(value: CreateSubscriptionRequest) -> Self {
+        let owners = if !value.owners.is_empty() {
+            value.owners
+        } else if let Some(csv) = value.owners_csv {
+            parse_csv(&csv)
+        } else {
+            Vec::new()
+        };
         NewSubscription {
             network: value.network,
             package: value.package,
@@ -147,8 +173,8 @@ impl From<CreateSubscriptionRequest> for NewSubscription {
                     _ => None,
                 })
                 .unwrap_or(crate::subscriptions::SubscriptionTarget::Object),
-            owners: value.owners,
-            version: value.version,
+            owners,
+            version: normalize_optional_string(value.version),
             enabled: value.enabled,
             id: None,
         }
@@ -160,8 +186,35 @@ pub struct UpdateSubscriptionRequest {
     #[serde(default)]
     pub owners: Option<Vec<String>>,
     #[serde(default)]
+    pub owners_csv: Option<String>,
+    #[serde(default)]
     pub enabled: Option<bool>,
     #[serde(default)]
-    pub version: Option<Option<String>>,
+    pub version: Option<String>,
+}
+
+fn parse_csv(input: &str) -> Vec<String> {
+    input
+        .split(',')
+        .filter_map(|value| {
+            let trimmed = value.trim();
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed.to_string())
+            }
+        })
+        .collect()
+}
+
+fn normalize_optional_string(input: Option<String>) -> Option<String> {
+    input.and_then(|value| {
+        let trimmed = value.trim().to_string();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed)
+        }
+    })
 }
 

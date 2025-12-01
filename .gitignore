@@ -1,0 +1,5 @@
+.env
+./vscode
+external
+clickhouse_data
+

@@ -2,27 +2,42 @@
   "id": null,
   "uid": "tracker_overview",
   "title": "Tracker Overview",
-  "timezone": "browser",
+  "timezone": "",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "30s",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "Example Metric",
+      "title": "Total Identities",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse_ds"
       },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
       "targets": [
         {
           "format": "table",
-          "query": "SELECT count() AS total_tables FROM system.tables",
-          "rawQuery": true
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${identity_version:csv}', '''', ''))) AS identity_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    count() AS total\nFROM tracker.identities_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(identity_versions) OR has(identity_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))",
+          "rawQuery": true,
+          "refId": "A"
         }
       ],
       "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -30,11 +45,7 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto"
+        "textMode": "auto"
       },
       "fieldConfig": {
         "defaults": {
@@ -43,41 +54,861 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": null
+                "color": "green"
               },
               {
                 "color": "red",
-                "value": 1000
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Deleted Identities",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${identity_version:csv}', '''', ''))) AS identity_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    sum(deleted) AS deleted_identities\nFROM tracker.identities_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(identity_versions) OR has(identity_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Total Federations",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${hierarchies_version:csv}', '''', ''))) AS hierarchy_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    count() AS total\nFROM tracker.federations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(hierarchy_versions) OR has(hierarchy_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Total Notarizations",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${notarization_version:csv}', '''', ''))) AS notarization_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    count() AS total\nFROM tracker.notarizations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(notarization_versions) OR has(notarization_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "New Identities per Day",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
               }
             ]
           }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 6,
-        "x": 0,
-        "y": 0
-      }
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${identity_version:csv}', '''', ''))) AS identity_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    toDate(created_at) AS day,\n    count() AS new_identities\nFROM tracker.identities_raw\nWHERE created_at BETWEEN $__timeFrom() AND $__timeTo()\n  AND (empty(network_filter) OR has(network_filter, network))\n  AND (empty(identity_versions) OR has(identity_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nGROUP BY day\nORDER BY day"
+        }
+      ]
     },
     {
-      "id": 2,
-      "type": "text",
-      "title": "Setup Notes",
-      "datasource": null,
+      "id": 6,
+      "type": "timeseries",
+      "title": "New Federations per Day",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 6,
-        "y": 0
+        "x": 12,
+        "y": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
       },
       "options": {
-        "mode": "markdown",
-        "content": "This dashboard ships with the development stack so you always have a working Grafana workspace. Update the panels and provisioning files under `grafana/` as you add new metrics."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${hierarchies_version:csv}', '''', ''))) AS hierarchy_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    toDate(created_at) AS day,\n    count() AS new_federations\nFROM tracker.federations_raw\nWHERE created_at BETWEEN $__timeFrom() AND $__timeTo()\n  AND (empty(network_filter) OR has(network_filter, network))\n  AND (empty(hierarchy_versions) OR has(hierarchy_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nGROUP BY day\nORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Identity Feature Flags",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${identity_version:csv}', '''', ''))) AS identity_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    network,\n    sum(domain_linkage) AS domain_linkage,\n    sum(multi_controller) AS multi_controller,\n    sum(if(also_known > 0, 1, 0)) AS also_known_as,\n    sum(deleted_did) AS deleted_did_docs\nFROM tracker.identities_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(identity_versions) OR has(identity_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nGROUP BY network\nORDER BY network"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Federation Activity (Top 10)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${hierarchies_version:csv}', '''', ''))) AS hierarchy_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    network,\n    federation_id,\n    activity_count,\n    attester_count,\n    accreditor_count,\n    root_authority_count,\n    last_activity_at,\n    if(active = 1, 'Active', 'Inactive') AS status\nFROM tracker.federations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(hierarchy_versions) OR has(hierarchy_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nORDER BY activity_count DESC\nLIMIT 10"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "activity_count"
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "piechart",
+      "title": "Active vs Inactive Federations",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 22
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${hierarchies_version:csv}', '''', ''))) AS hierarchy_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    if(active = 1, 'Active', 'Inactive') AS status,\n    count() AS total\nFROM tracker.federations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(hierarchy_versions) OR has(hierarchy_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nGROUP BY status"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "pieType": "pie"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Average Attesters per Federation",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 22
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${hierarchies_version:csv}', '''', ''))) AS hierarchy_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    avg(attester_count) AS avg_attesters\nFROM tracker.federations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(hierarchy_versions) OR has(hierarchy_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Average Accreditors per Federation",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 22
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${hierarchies_version:csv}', '''', ''))) AS hierarchy_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    avg(accreditor_count) AS avg_accreditors\nFROM tracker.federations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(hierarchy_versions) OR has(hierarchy_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "New Notarizations per Day",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${notarization_version:csv}', '''', ''))) AS notarization_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    toDate(created_at) AS day,\n    count() AS new_notarizations\nFROM tracker.notarizations_raw\nWHERE created_at BETWEEN $__timeFrom() AND $__timeTo()\n  AND (empty(network_filter) OR has(network_filter, network))\n  AND (empty(notarization_versions) OR has(notarization_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nGROUP BY day\nORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "piechart",
+      "title": "Notarizations by Method",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${notarization_version:csv}', '''', ''))) AS notarization_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    method,\n    count() AS total\nFROM tracker.notarizations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(notarization_versions) OR has(notarization_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))\nGROUP BY method"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "pieType": "pie"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Average Notarization Metadata Size (bytes)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 36
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${notarization_version:csv}', '''', ''))) AS notarization_versions,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    ifNull(sum(metadata_bytes) / nullIf(count(), 0), 0) AS avg_metadata_bytes\nFROM tracker.notarizations_raw\nWHERE (empty(network_filter) OR has(network_filter, network))\n  AND (empty(notarization_versions) OR has(notarization_versions, toString(package_version)))\n  AND (empty(owner_filter) OR has(owner_filter, owner))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Owner Transaction & Gas Metrics",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse_ds"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 18,
+        "x": 6,
+        "y": 36
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "query": "WITH\n    arrayFilter(x -> x != '' AND x != '__all', splitByChar(',', replaceAll('${network:csv}', '''', ''))) AS network_filter,\n    arrayFilter(x -> x != '', splitByChar(',', replaceAll('${owners}', ' ', ''))) AS owner_filter\nSELECT\n    address,\n    sum(tx_count) AS total_transactions,\n    avg(tx_count) AS avg_transactions_per_day,\n    max(tx_count) AS max_transactions_per_day,\n    sum(gas_total) AS total_gas,\n    avg(gas_total) AS avg_gas_per_day,\n    max(gas_max) AS max_gas_per_day\nFROM tracker.address_activity_daily\nWHERE day BETWEEN toDate($__timeFrom()) AND toDate($__timeTo())\n  AND (empty(network_filter) OR has(network_filter, network))\n  AND (empty(owner_filter) OR has(owner_filter, address))\nGROUP BY address\nORDER BY total_transactions DESC\nLIMIT if(empty(owner_filter), 10, length(owner_filter))"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "total_transactions"
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
       }
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "network",
+        "label": "Network",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse_ds"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": "__all",
+        "multi": true,
+        "query": "SELECT DISTINCT network FROM tracker.identities_daily ORDER BY network",
+        "definition": "SELECT DISTINCT network FROM tracker.identities_daily ORDER BY network",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "__all"
+        }
+      },
+      {
+        "name": "owners",
+        "label": "Owners (comma separated)",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "identity_version",
+        "label": "Identity Version",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse_ds"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": "__all",
+        "multi": true,
+        "query": "SELECT DISTINCT toString(version) FROM tracker.packages WHERE package_name = 'identity' ORDER BY version DESC",
+        "definition": "SELECT DISTINCT toString(version) FROM tracker.packages WHERE package_name = 'identity' ORDER BY version DESC",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "__all"
+        }
+      },
+      {
+        "name": "hierarchies_version",
+        "label": "Hierarchies Version",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse_ds"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": "__all",
+        "multi": true,
+        "query": "SELECT DISTINCT toString(version) FROM tracker.packages WHERE package_name = 'hierarchies' ORDER BY version DESC",
+        "definition": "SELECT DISTINCT toString(version) FROM tracker.packages WHERE package_name = 'hierarchies' ORDER BY version DESC",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "__all"
+        }
+      },
+      {
+        "name": "notarization_version",
+        "label": "Notarization Version",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse_ds"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": "__all",
+        "multi": true,
+        "query": "SELECT DISTINCT toString(version) FROM tracker.packages WHERE package_name = 'notarization' ORDER BY version DESC",
+        "definition": "SELECT DISTINCT toString(version) FROM tracker.packages WHERE package_name = 'notarization' ORDER BY version DESC",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "__all"
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "__expr__",
+          "uid": "-100"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  }
 }
 

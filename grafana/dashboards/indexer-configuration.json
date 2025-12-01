@@ -1,0 +1,287 @@
+{
+  "id": null,
+  "uid": "indexer_configuration",
+  "title": "Indexer Configuration",
+  "timezone": "",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Pipeline Health",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "indexer_api"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "type": "json",
+          "url": "http://host.docker.internal:8080/healthz",
+          "jsonPath": "$.networks"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Active Subscriptions",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "indexer_api"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "type": "json",
+          "url": "http://host.docker.internal:8080/subscriptions",
+          "jsonPath": "$"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "network",
+            "desc": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "Usage Notes",
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Use this dashboard to keep the custom indexer in sync with your operational needs. The tables below read directly from the tracker-indexer REST API running on port **8080**. The *Create* and *Update* panels rely on the Infinity data source to issue POST/PATCH requests. To avoid accidental duplicate submissions, set the dashboard refresh to **Pause** before running a write query and click **Run Query** only when you are ready."
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Create Subscription",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "indexer_api"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "format": "table",
+          "method": "POST",
+          "url": "http://host.docker.internal:8080/subscriptions",
+          "jsonPath": "$",
+          "data": "{\n  \"network\": \"${create_network}\",\n  \"package\": \"${create_package}\",\n  \"module\": \"${create_module}\",\n  \"target\": \"${create_target}\",\n  \"owners_csv\": \"${create_owners}\",\n  \"version\": \"${create_version}\",\n  \"enabled\": ${create_enabled}\n}"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Update Subscription",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "indexer_api"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "format": "table",
+          "method": "PATCH",
+          "url": "http://host.docker.internal:8080/subscriptions/${update_subscription_id}",
+          "jsonPath": "$",
+          "data": "{\n  \"owners_csv\": \"${update_owners}\",\n  \"version\": \"${update_version}\",\n  \"enabled\": ${update_enabled}\n}"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": []
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "create_network",
+        "label": "New Subscription Network",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse_ds"
+        },
+        "query": "SELECT DISTINCT network FROM tracker.identities_daily ORDER BY network",
+        "refresh": 1,
+        "current": {
+          "text": "devnet",
+          "value": "devnet"
+        }
+      },
+      {
+        "name": "create_package",
+        "label": "Package",
+        "type": "custom",
+        "query": "identity,notarization,hierarchies",
+        "current": {
+          "text": "identity",
+          "value": "identity"
+        }
+      },
+      {
+        "name": "create_module",
+        "label": "Module",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "identity",
+          "value": "identity"
+        }
+      },
+      {
+        "name": "create_target",
+        "label": "Target Type",
+        "type": "custom",
+        "query": "object,event",
+        "current": {
+          "text": "object",
+          "value": "object"
+        }
+      },
+      {
+        "name": "create_owners",
+        "label": "Owners CSV",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "create_version",
+        "label": "Package Version",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "create_enabled",
+        "label": "Enabled",
+        "type": "custom",
+        "query": "true,false",
+        "current": {
+          "text": "true",
+          "value": "true"
+        }
+      },
+      {
+        "name": "update_subscription_id",
+        "label": "Subscription ID (UUID)",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "update_owners",
+        "label": "Updated Owners CSV",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "update_version",
+        "label": "Updated Version",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "update_enabled",
+        "label": "Updated Enabled State",
+        "type": "custom",
+        "query": "null,true,false",
+        "current": {
+          "text": "null",
+          "value": "null"
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "__expr__",
+          "uid": "-100"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  }
+}
+

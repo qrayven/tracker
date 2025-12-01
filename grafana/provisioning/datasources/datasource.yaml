@@ -9,7 +9,7 @@ datasources:
     isDefault: true
     editable: false
     jsonData:
-      defaultDatabase: default
+      defaultDatabase: tracker
       timeout: 10
     secureJsonData:
       password: ""

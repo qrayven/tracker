@@ -2,24 +2,26 @@
 
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:25.1.10.10
+    image: clickhouse/clickhouse-server:25.9
     ports:
       - 8123:8123
     volumes:
       - ./clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse/migrations:/docker-entrypoint-initdb.d:ro
   grafana:
     image: grafana/grafana:10.2.0
     ports:
       - 3000:3000
     environment:
-      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource,yesoreyeram-infinity-datasource
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./grafana/dashboards:/etc/grafana/dashboards
+      # make sure the personal configuration is stored in persistent volume
+      - ./grafana_data:/var/lib/grafana
     tmpfs:
-      - /var/lib/grafana
       - /run/grafana
 
 volumes:
